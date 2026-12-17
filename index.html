@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Цена цивилизации</title>
+<link rel="icon" type="image/webp" href="assets/tiles/phen-4.webp" />
 <style>
   :root {
     --bg-canvas: #EAE6DF;
@@ -293,8 +294,8 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    padding: 14px 8px 13px;
+    gap: 3px;
+    padding: 13px 9px 14px;
     transition: background 0.2s ease, opacity 0.2s ease;
   }
 
@@ -429,10 +430,10 @@
     text-decoration-color: rgba(36, 31, 20, 0.72);
   }
 
-  /* Слот под будущую иллюстрацию Nano Banana (пока — спокойный керамический медальон) */
+  /* Слот под 3D-иллюстрацию эмалевого значка (фоллбэк — спокойный керамический медальон) */
   .hex-art {
-    width: 38px;
-    height: 38px;
+    width: clamp(42px, 3.6vw, 48px);
+    height: clamp(42px, 3.6vw, 48px);
     border-radius: 50%;
     background: var(--art-bg);
     border: 1.5px solid var(--art-ring);
@@ -443,6 +444,13 @@
     z-index: 1;
     flex-shrink: 0;
     overflow: hidden;
+  }
+
+  .hex-art.has-img {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
   }
 
   .hex-art::after {
@@ -464,8 +472,20 @@
   .hex-art img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     display: block;
+    filter: drop-shadow(0 2px 3px rgba(20, 15, 10, 0.42));
+    transition: filter 0.2s ease, opacity 0.2s ease;
+  }
+
+  .hex-tile[data-kind="flaw"][aria-pressed="true"] .hex-art img {
+    filter: saturate(0.55) brightness(0.84) drop-shadow(0 1px 2px rgba(20, 12, 10, 0.4));
+    opacity: 0.86;
+  }
+
+  .hex-tile[data-kind="phenomenon"][data-lost="true"] .hex-art img {
+    filter: saturate(0.22) contrast(0.9) brightness(0.92) drop-shadow(0 1px 1px rgba(24, 19, 12, 0.24));
+    opacity: 0.74;
   }
 
   .hex-art.has-img::after {
@@ -531,6 +551,7 @@
   .hover-art-face {
     position: absolute;
     inset: 3px;
+    padding: 9px;
     background: linear-gradient(165deg, var(--preview-top, #376792), var(--preview-bot, #274D70));
     clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
     display: flex;
@@ -555,7 +576,19 @@
   .hover-art-face img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 2px 4px rgba(20, 15, 10, 0.42));
+  }
+
+  .hover-art-face[data-muted="lost"] img {
+    filter: saturate(0.22) contrast(0.9) brightness(0.92) drop-shadow(0 1px 1px rgba(24, 19, 12, 0.24));
+    opacity: 0.74;
+  }
+
+  .hover-art-face[data-muted="off"] img {
+    filter: saturate(0.55) brightness(0.84) drop-shadow(0 1px 2px rgba(20, 12, 10, 0.4));
+    opacity: 0.86;
   }
 
   .hover-body {
@@ -820,13 +853,13 @@
     }
 
     .hex-face {
-      padding: 15px 8px 13px;
-      gap: 4px;
+      padding: 12px 7px 11px;
+      gap: 3px;
     }
 
     .hex-art {
-      width: 34px;
-      height: 34px;
+      width: 44px;
+      height: 44px;
     }
 
     .hex-title {
@@ -1192,6 +1225,16 @@
 
   const hoverCardEl = document.getElementById("hoverCard");
   const hoverArtFaceEl = document.getElementById("hoverArtFace");
+  const hoverArtImgEl = document.createElement("img");
+  hoverArtImgEl.alt = "";
+  hoverArtImgEl.width = 256;
+  hoverArtImgEl.height = 256;
+  hoverArtImgEl.decoding = "async";
+  hoverArtImgEl.addEventListener("error", () => {
+    hoverArtFaceEl.classList.remove("has-img");
+    hoverArtImgEl.hidden = true;
+  });
+  hoverArtFaceEl.appendChild(hoverArtImgEl);
   const hoverKindEl = document.getElementById("hoverKind");
   const hoverTitleEl = document.getElementById("hoverTitle");
   const hoverDescEl = document.getElementById("hoverDesc");
@@ -1274,12 +1317,18 @@
     }
   }
 
+  function getTileAssetSrc(key) {
+    return `assets/tiles/${key}.webp`;
+  }
+
   function showHoverCard(item) {
     hoveredKey = item.key;
     let grad = PREVIEW_GRADIENTS.flaw;
+    let mutedState = "";
     if (item.kind === "flaw") {
       const isOff = turnedOffFlaws.has(item.data.id);
       grad = isOff ? PREVIEW_GRADIENTS.flawOff : PREVIEW_GRADIENTS.flaw;
+      if (isOff) mutedState = "off";
       hoverKindEl.textContent = isOff ? "Недостаток вычеркнут" : "Недостаток прошлого";
       hoverTitleEl.textContent = item.data.title;
       hoverDescEl.textContent = item.data.root;
@@ -1290,6 +1339,7 @@
       const lost = isPhenLost(item.data);
       const hue = phenHueMap.get(item.data.id);
       grad = lost ? PREVIEW_GRADIENTS.lost : PREVIEW_GRADIENTS[hue];
+      if (lost) mutedState = "lost";
       hoverKindEl.textContent = lost ? "Исчезло из жизни" : "Явление цивилизации";
       hoverTitleEl.textContent = item.data.title;
       hoverDescEl.textContent = item.data.desc;
@@ -1297,6 +1347,10 @@
     }
     hoverArtFaceEl.style.setProperty("--preview-top", grad[0]);
     hoverArtFaceEl.style.setProperty("--preview-bot", grad[1]);
+    hoverArtFaceEl.dataset.muted = mutedState;
+    hoverArtImgEl.hidden = false;
+    hoverArtImgEl.src = getTileAssetSrc(item.key);
+    hoverArtFaceEl.classList.add("has-img");
     hoverCardEl.dataset.visible = "true";
     hoverCardEl.setAttribute("aria-hidden", "false");
   }
@@ -1335,9 +1389,21 @@
     face.className = "hex-face";
 
     const art = document.createElement("span");
-    art.className = "hex-art";
+    art.className = "hex-art has-img";
     art.dataset.assetSlot = item.key;
     art.setAttribute("aria-hidden", "true");
+
+    const img = document.createElement("img");
+    img.src = getTileAssetSrc(item.key);
+    img.alt = "";
+    img.width = 256;
+    img.height = 256;
+    img.decoding = "async";
+    img.addEventListener("error", () => {
+      art.classList.remove("has-img");
+      img.remove();
+    });
+    art.appendChild(img);
 
     const title = document.createElement("span");
     title.className = "hex-title";

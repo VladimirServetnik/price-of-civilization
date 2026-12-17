@@ -78,6 +78,22 @@ if (!html.includes("prefers-reduced-motion")) throw new Error("Missing prefers-r
 if (!html.includes("id=\"hoverCard\"")) throw new Error("Missing top-left #hoverCard in index.html");
 if (!html.includes("[3, 4, 5, 6, 5, 4, 3]")) throw new Error("Missing 30-hex 3-4-5-6-5-4-3 layout in index.html");
 if (!html.includes("fisherYates")) throw new Error("Missing Fisher-Yates shuffle in index.html");
+if (!html.includes("assets/tiles/")) throw new Error("Missing assets/tiles/ integration in index.html");
+
+const requiredTiles = [
+  "flaw-caries", "flaw-fomo", "flaw-slavery", "flaw-zoonosis", "flaw-work", "flaw-monoculture",
+  ...Array.from({ length: 24 }, (_, i) => `phen-${i + 1}`)
+];
+for (const tileId of requiredTiles) {
+  const tilePath = `assets/tiles/${tileId}.webp`;
+  if (!fs.existsSync(tilePath)) {
+    throw new Error(`Missing required tile illustration: ${tilePath}`);
+  }
+  const st = fs.statSync(tilePath);
+  if (st.size < 1024) {
+    throw new Error(`Tile illustration too small/corrupt (${st.size}B): ${tilePath}`);
+  }
+}
 
 function extract(src) {
   const m = src.match(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/);
