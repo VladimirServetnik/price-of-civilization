@@ -4,746 +4,1628 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Цена цивилизации</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
-/* Базовые настройки и тёмная палитра */
-:root {
---bg-page: #0F1115;
---card-phenomenon: #1C1F26;
---card-border: #2D323E;
---text-main: #F1F3F5;
---text-muted: #9BA3B4;
---flaw-bg: #231919;
---flaw-accent: #E06D43;
---secondary-accent: #549682;
-}
-* {
-box-sizing: border-box;
-}
-html, body {
-margin: 0;
-padding: 0;
-background-color: var(--bg-page);
-color: var(--text-main);
-font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
--webkit-font-smoothing: antialiased;
-min-height: 100vh;
-}
-/* Обычная карточка явления */
-.phenomenon-card {
-background-color: var(--card-phenomenon);
-border: 1px solid var(--card-border);
-color: var(--text-main);
-transition: transform 0.16s ease, border-color 0.2s ease, opacity 0.25s ease, filter 0.25s ease, background-color 0.2s ease;
-}
-.phenomenon-card:hover {
-border-color: #464E61;
-transform: translateY(-2px);
-}
-/* Погасшее (удалённое) явление */
-.phenomenon-card.is-lost {
-opacity: 0.35;
-filter: grayscale(100%);
-background-color: #14171D;
-border-color: #222630;
-border-style: dashed;
-}
-.phenomenon-card.is-lost .phenomenon-title {
-text-decoration: line-through;
-text-decoration-color: var(--flaw-accent);
-text-decoration-thickness: 1.5px;
-}
-/* Карточка недостатка (тумблер) */
-.flaw-card {
-background-color: var(--flaw-bg);
-border: 1.5px solid rgba(224, 109, 67, 0.55);
-color: var(--text-main);
-transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-}
-/* При наведении подсвечивается ТОЛЬКО сама карточка под курсором */
-.flaw-card:hover {
-border-color: var(--flaw-accent);
-background-color: #2B1E1E;
-transform: translateY(-2px);
-}
-/* Выключенная (удалённая) карточка недостатка */
-.flaw-card.is-off {
-background-color: rgba(224, 109, 67, 0.22);
-border-color: var(--flaw-accent);
-box-shadow: 0 0 0 1px var(--flaw-accent), 0 8px 24px rgba(224, 109, 67, 0.22);
-}
-.flaw-card.is-off:hover {
-background-color: rgba(224, 109, 67, 0.28);
-}
-.flaw-card.is-off .flaw-title {
-text-decoration: line-through;
-text-decoration-color: rgba(241, 243, 245, 0.85);
-}
-/* Визуальный тумблер внутри карточки недостатка */
-.toggle-track {
-width: 38px;
-height: 22px;
-border-radius: 999px;
-background-color: #3A2929;
-border: 1px solid rgba(224, 109, 67, 0.45);
-position: relative;
-flex-shrink: 0;
-transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-.toggle-thumb {
-position: absolute;
-top: 2px;
-left: 2px;
-width: 16px;
-height: 16px;
-border-radius: 50%;
-background-color: #F1F3F5;
-transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
-}
-.flaw-card.is-off .toggle-track {
-background-color: var(--flaw-accent);
-border-color: var(--flaw-accent);
-}
-.flaw-card.is-off .toggle-thumb {
-transform: translateX(16px);
-background-color: #FFFFFF;
-}
-/* Бейдж состояния недостатка */
-.flaw-badge {
-background-color: rgba(224, 109, 67, 0.16);
-color: #F2A081;
-border: 1px solid rgba(224, 109, 67, 0.35);
-}
-.flaw-card.is-off .flaw-badge {
-background-color: var(--flaw-accent);
-color: #FFFFFF;
-border-color: var(--flaw-accent);
-}
-/* Анимация модальных окон */
-.modal-backdrop {
-opacity: 0;
-pointer-events: none;
-transition: opacity 0.2s ease;
-}
-.modal-backdrop.is-open {
-opacity: 1;
-pointer-events: auto;
-}
-.modal-panel {
-transform: translateY(10px) scale(0.98);
-transition: transform 0.2s ease;
-}
-.modal-backdrop.is-open .modal-panel {
-transform: translateY(0) scale(1);
-}
-/* Кнопка с вторичным акцентом */
-.btn-secondary-accent {
-background-color: var(--secondary-accent);
-color: #FFFFFF;
-border: 1px solid var(--secondary-accent);
-}
-.btn-secondary-accent:hover {
-background-color: #467F6E;
-border-color: #467F6E;
-}
+  :root {
+    --bg-canvas: #EAE6DF;
+    --bg-surface: #F6F3ED;
+    --bg-surface-glass: rgba(250, 247, 241, 0.88);
+    --ink-main: #1F1C17;
+    --ink-muted: #554F45;
+    --border-soft: #CFC7B8;
+    --brass-rim: #C6A15B;
+    --brass-rim-dark: #8E7440;
+    --hover-orange: #F0741F;
+
+    /* Недостатки: оранжевый (активен) -> тёмно-кирпичный (вычеркнут) */
+    --flaw-top: #DC6B23;
+    --flaw-bot: #B94F12;
+    --flaw-text: #FFFDF9;
+    --flaw-off-top: #74261E;
+    --flaw-off-bot: #561913;
+    --flaw-off-rim: #A86A50;
+    --flaw-off-text: #FCEEE8;
+
+    /* 6 спокойных глазурованных цветов для 24 явлений */
+    --hue-blue-top: #376792;
+    --hue-blue-bot: #274D70;
+    --hue-green-top: #407B66;
+    --hue-green-bot: #2E5F4D;
+    --hue-yellow-top: #D6B254;
+    --hue-yellow-bot: #BD9639;
+    --hue-yellow-ink: #1F190D;
+    --hue-purple-top: #6E5888;
+    --hue-purple-bot: #54406B;
+    --hue-brown-top: #825E45;
+    --hue-brown-bot: #654631;
+    --hue-cyan-top: #4485A2;
+    --hue-cyan-bot: #316983;
+
+    /* Утраченные явления: блекло-латунный (матовый, без блеска) */
+    --lost-fill: #BFB28E;
+    --lost-rim: #8B7E5C;
+    --lost-ink: #241F14;
+
+    /* Размеры гекса (pointy-top: H = W * 1.1547) */
+    --hex-w: clamp(100px, 8.1vw, 118px);
+    --hex-h: calc(var(--hex-w) * 1.1547);
+    --hex-gap: 6px;
+    --hex-half: calc((var(--hex-w) + var(--hex-gap)) / 2);
+    --hex-row-step: calc(var(--hex-h) * 0.75 + var(--hex-gap));
+
+    --font-sans: "Noto Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-serif: "DejaVu Serif", Georgia, "Times New Roman", serif;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(255, 252, 246, 0.72), transparent 46%),
+      radial-gradient(circle at 84% 88%, rgba(206, 196, 179, 0.45), transparent 52%),
+      var(--bg-canvas);
+    color: var(--ink-main);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  .app-shell {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 14px 20px 36px;
+  }
+
+  /* Шапка */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding-bottom: 12px;
+    border-bottom: 1.5px solid var(--border-soft);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink-main);
+  }
+
+  .brand p {
+    margin: 3px 0 0;
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+    max-width: 52ch;
+    line-height: 1.38;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .counter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-soft);
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--ink-main);
+  }
+
+  .counter-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--hue-green-top);
+    flex-shrink: 0;
+  }
+
+  .counter-pill[data-warn="true"] .counter-dot {
+    background: var(--flaw-top);
+  }
+
+  .btn {
+    appearance: none;
+    border: 1.5px solid var(--border-soft);
+    background: var(--bg-surface);
+    color: var(--ink-main);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    padding: 8px 14px;
+    min-height: 40px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: #FFFFFF;
+    border-color: var(--hover-orange);
+  }
+
+  .btn:focus-visible {
+    outline: 3px solid var(--hover-orange);
+    outline-offset: 2px;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-accent {
+    background: var(--hue-blue-bot);
+    border-color: var(--hue-blue-bot);
+    color: #FFFFFF;
+  }
+
+  .btn-accent:hover:not(:disabled) {
+    background: var(--hue-blue-top);
+    border-color: var(--hue-blue-top);
+  }
+
+  /* Строка статуса и легенда */
+  .status-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 18px;
+    margin: 12px 0 18px;
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+  }
+
+  .status-line {
+    margin: 0;
+    color: var(--ink-main);
+    font-weight: 500;
+  }
+
+  .legend {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend-swatch {
+    width: 12px;
+    height: 12px;
+    display: inline-block;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  }
+
+  .swatch-flaw { background: var(--flaw-top); }
+  .swatch-flaw-off { background: var(--flaw-off-top); }
+  .swatch-phen { background: var(--hue-blue-top); }
+  .swatch-lost { background: var(--lost-fill); }
+
+  /* Сцена 30-гексовой карты (3-4-5-6-5-4-3 на desktop) */
+  .board-stage {
+    display: flex;
+    justify-content: center;
+    padding: 8px 0 24px;
+  }
+
+  .hex-map {
+    display: grid;
+    grid-template-columns: repeat(12, var(--hex-half));
+    grid-auto-rows: var(--hex-row-step);
+    padding-bottom: calc(var(--hex-h) * 0.25 + 6px);
+    width: calc(12 * var(--hex-half));
+    max-width: 100%;
+    position: relative;
+  }
+
+  /* Гекс-тайл (единая кнопка без внутренних кнопок) */
+  .hex-tile {
+    --rim-color: var(--brass-rim);
+    --face-top: var(--hue-blue-top);
+    --face-bot: var(--hue-blue-bot);
+    --tile-ink: #FFFFFF;
+    --art-bg: rgba(255, 255, 255, 0.16);
+    --art-ring: rgba(244, 217, 152, 0.72);
+
+    grid-column: var(--d-col) / span 2;
+    grid-row: var(--d-row);
+    width: var(--hex-w);
+    height: var(--hex-h);
+    justify-self: center;
+    align-self: start;
+
+    appearance: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
+    color: var(--tile-ink);
+    font-family: inherit;
+    text-align: center;
+    filter: drop-shadow(0 4px 7px rgba(34, 28, 19, 0.18));
+    transition: transform 0.16s ease, filter 0.16s ease;
+  }
+
+  /* Внешний 6-угольный контур (латунь по умолчанию -> оранжевая окантовка при наведении) */
+  .hex-rim {
+    position: absolute;
+    inset: 0;
+    background: var(--rim-color);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    transition: background-color 0.14s ease;
+  }
+
+  /* Внутренняя глазурованная поверхность гекса */
+  .hex-face {
+    position: absolute;
+    inset: 3.5px;
+    background: linear-gradient(165deg, var(--face-top) 0%, var(--face-bot) 100%);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 14px 8px 13px;
+    transition: background 0.2s ease, opacity 0.2s ease;
+  }
+
+  /* Мягкий керамический блик на живых тайлах */
+  .hex-face::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.03) 44%, rgba(0, 0, 0, 0.14) 100%);
+    pointer-events: none;
+  }
+
+  /* Наведение и клавиатурный фокус: ТОЛЬКО сам тайл получает оранжевую окантовку */
+  .hex-tile:hover,
+  .hex-tile:focus-visible {
+    --rim-color: var(--hover-orange);
+    z-index: 6;
+    transform: translateY(-3px) scale(1.03);
+    filter: drop-shadow(0 8px 14px rgba(240, 116, 31, 0.34));
+    outline: none;
+  }
+
+  .hex-tile:focus-visible .hex-rim {
+    background: var(--hover-orange);
+  }
+
+  /* 6 спокойных цветов для явлений */
+  .hex-tile[data-hue="blue"] {
+    --face-top: var(--hue-blue-top);
+    --face-bot: var(--hue-blue-bot);
+    --tile-ink: #F9FBFE;
+  }
+
+  .hex-tile[data-hue="green"] {
+    --face-top: var(--hue-green-top);
+    --face-bot: var(--hue-green-bot);
+    --tile-ink: #F7FBF9;
+  }
+
+  .hex-tile[data-hue="yellow"] {
+    --face-top: var(--hue-yellow-top);
+    --face-bot: var(--hue-yellow-bot);
+    --tile-ink: var(--hue-yellow-ink);
+    --art-bg: rgba(31, 25, 13, 0.10);
+    --art-ring: rgba(94, 69, 18, 0.55);
+  }
+
+  .hex-tile[data-hue="purple"] {
+    --face-top: var(--hue-purple-top);
+    --face-bot: var(--hue-purple-bot);
+    --tile-ink: #FAF8FC;
+  }
+
+  .hex-tile[data-hue="brown"] {
+    --face-top: var(--hue-brown-top);
+    --face-bot: var(--hue-brown-bot);
+    --tile-ink: #FDF9F5;
+  }
+
+  .hex-tile[data-hue="cyan"] {
+    --face-top: var(--hue-cyan-top);
+    --face-bot: var(--hue-cyan-bot);
+    --tile-ink: #F8FCFE;
+  }
+
+  /* Недостатки: оранжевые (активные) */
+  .hex-tile[data-kind="flaw"] {
+    --face-top: var(--flaw-top);
+    --face-bot: var(--flaw-bot);
+    --tile-ink: var(--flaw-text);
+    --rim-color: #E3B664;
+    --art-bg: rgba(255, 245, 232, 0.18);
+    --art-ring: rgba(255, 233, 188, 0.85);
+  }
+
+  /* Двойная внутренняя фаска у недостатков (чтобы отличались с первого взгляда) */
+  .hex-tile[data-kind="flaw"] .hex-face::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    background: transparent;
+    border: 1.5px solid rgba(255, 238, 206, 0.42);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    pointer-events: none;
+  }
+
+  /* Недостаток вычеркнут: тёмно-кирпичный */
+  .hex-tile[data-kind="flaw"][aria-pressed="true"] {
+    --face-top: var(--flaw-off-top);
+    --face-bot: var(--flaw-off-bot);
+    --rim-color: var(--flaw-off-rim);
+    --tile-ink: var(--flaw-off-text);
+    --art-bg: rgba(255, 232, 222, 0.12);
+    --art-ring: rgba(212, 146, 120, 0.55);
+    filter: drop-shadow(0 2px 4px rgba(34, 20, 16, 0.25));
+  }
+
+  .hex-tile[data-kind="flaw"][aria-pressed="true"]:hover,
+  .hex-tile[data-kind="flaw"][aria-pressed="true"]:focus-visible {
+    --rim-color: var(--hover-orange);
+  }
+
+  .hex-tile[data-kind="flaw"][aria-pressed="true"] .hex-title {
+    text-decoration: line-through;
+    text-decoration-thickness: 1.6px;
+    text-decoration-color: rgba(252, 238, 232, 0.85);
+  }
+
+  /* Утраченное явление: блекло-латунный (матовый без глазурного блеска) */
+  .hex-tile[data-kind="phenomenon"][data-lost="true"] {
+    --face-top: var(--lost-fill);
+    --face-bot: #B2A47F;
+    --rim-color: var(--lost-rim);
+    --tile-ink: var(--lost-ink);
+    --art-bg: rgba(36, 31, 20, 0.08);
+    --art-ring: rgba(94, 83, 56, 0.45);
+    filter: drop-shadow(0 1px 3px rgba(34, 28, 19, 0.12));
+  }
+
+  .hex-tile[data-kind="phenomenon"][data-lost="true"]:hover,
+  .hex-tile[data-kind="phenomenon"][data-lost="true"]:focus-visible {
+    --rim-color: var(--hover-orange);
+  }
+
+  .hex-tile[data-kind="phenomenon"][data-lost="true"] .hex-face::before {
+    background: none;
+  }
+
+  .hex-tile[data-kind="phenomenon"][data-lost="true"] .hex-title {
+    text-decoration: line-through;
+    text-decoration-thickness: 1.6px;
+    text-decoration-color: rgba(36, 31, 20, 0.72);
+  }
+
+  /* Слот под будущую иллюстрацию Nano Banana (пока — спокойный керамический медальон) */
+  .hex-art {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--art-bg);
+    border: 1.5px solid var(--art-ring);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .hex-art::after {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--art-ring);
+    opacity: 0.72;
+  }
+
+  .hex-tile[data-kind="flaw"] .hex-art::after {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    transform: rotate(45deg);
+  }
+
+  .hex-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hex-art.has-img::after {
+    display: none;
+  }
+
+  .hex-title {
+    position: relative;
+    z-index: 1;
+    font-size: clamp(0.64rem, 0.76vw, 0.73rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--tile-ink);
+    max-width: 100%;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+
+  /* Полупрозрачное поле предпросмотра в левом верхнем углу */
+  .hover-card {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 40;
+    width: min(330px, calc(100vw - 32px));
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: var(--bg-surface-glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid rgba(240, 116, 31, 0.62);
+    box-shadow: 0 14px 34px rgba(31, 26, 18, 0.16);
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: 12px;
+    align-items: start;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+  }
+
+  .hover-card[data-visible="true"] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .hover-art {
+    width: 72px;
+    height: 82px;
+    position: relative;
+    flex-shrink: 0;
+    filter: drop-shadow(0 3px 6px rgba(31, 26, 18, 0.16));
+  }
+
+  .hover-art-rim {
+    position: absolute;
+    inset: 0;
+    background: var(--hover-orange);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  }
+
+  .hover-art-face {
+    position: absolute;
+    inset: 3px;
+    background: linear-gradient(165deg, var(--preview-top, #376792), var(--preview-bot, #274D70));
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .hover-art-face::after {
+    content: "";
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 245, 224, 0.72);
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .hover-art-face.has-img::after {
+    display: none;
+  }
+
+  .hover-art-face img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hover-body {
+    min-width: 0;
+  }
+
+  .hover-kind {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #9A410E;
+    margin-bottom: 3px;
+  }
+
+  .hover-title {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 800;
+    line-height: 1.24;
+    color: var(--ink-main);
+  }
+
+  .hover-desc {
+    margin: 6px 0 0;
+    font-size: 0.82rem;
+    line-height: 1.44;
+    color: #353029;
+  }
+
+  .hover-hint {
+    margin: 7px 0 0;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  /* Нативные модальные окна <dialog closedby="any"> */
+  dialog {
+    width: min(490px, calc(100vw - 28px));
+    max-height: 88vh;
+    padding: 0;
+    border: 1.5px solid var(--border-soft);
+    border-radius: 18px;
+    background: var(--bg-surface);
+    color: var(--ink-main);
+    box-shadow: 0 24px 60px rgba(24, 20, 14, 0.28);
+    overscroll-behavior: contain;
+    overflow: hidden;
+  }
+
+  dialog::backdrop {
+    background: rgba(26, 22, 16, 0.52);
+    backdrop-filter: blur(3px);
+  }
+
+  .dialog-inner {
+    padding: 22px 24px 24px;
+    max-height: 88vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .dialog-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .dialog-head h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.28rem;
+    line-height: 1.25;
+  }
+
+  .dialog-close {
+    appearance: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-soft);
+    background: #FFFFFF;
+    color: var(--ink-main);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .dialog-close:hover {
+    border-color: var(--hover-orange);
+  }
+
+  .dialog-close:focus-visible {
+    outline: 3px solid var(--hover-orange);
+    outline-offset: 2px;
+  }
+
+  .dialog-pill {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    background: #E2DACB;
+    color: var(--ink-main);
+  }
+
+  .dialog-pill[data-state="lost"] {
+    background: var(--lost-fill);
+    color: var(--lost-ink);
+  }
+
+  .dialog-desc {
+    margin: 14px 0 0;
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: #2E2A23;
+  }
+
+  .dialog-section {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .dialog-section-title {
+    margin: 0 0 10px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+  }
+
+  .dep-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .dep-item {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-soft);
+  }
+
+  .dep-item[data-off="true"] {
+    background: #F6EAE6;
+    border-color: #C78979;
+  }
+
+  .dep-item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+
+  .dep-state {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .dep-item[data-off="true"] .dep-state {
+    color: #74261E;
+  }
+
+  .dep-root {
+    margin: 5px 0 0;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--ink-muted);
+  }
+
+  .summary-score {
+    margin-top: 14px;
+    padding: 16px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    border: 1.5px solid var(--border-soft);
+    text-align: center;
+  }
+
+  .summary-num {
+    font-family: var(--font-serif);
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--hue-blue-bot);
+  }
+
+  .summary-verdict {
+    margin: 6px 0 0;
+    font-size: 0.9rem;
+    color: var(--ink-main);
+  }
+
+  .summary-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .summary-tag {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: #FFFFFF;
+    border: 1px solid var(--border-soft);
+    color: var(--ink-main);
+  }
+
+  .summary-tag[data-lost="true"] {
+    background: #E7DFCA;
+    border-color: var(--lost-rim);
+    text-decoration: line-through;
+  }
+
+  .dialog-actions {
+    margin-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Адаптив: планшет (681px..940px) */
+  @media (max-width: 940px) {
+    :root {
+      --hex-w: clamp(92px, 14.2vw, 114px);
+      --hex-gap: 6px;
+    }
+  }
+
+  /* Адаптив: мобильный (<= 680px, проверка на 390x844) -> 3-2-3-2... соты */
+  @media (max-width: 680px) {
+    :root {
+      --hex-w: clamp(104px, 29.5vw, 122px);
+      --hex-gap: 6px;
+    }
+
+    .app-shell {
+      padding: 14px 12px 36px;
+    }
+
+    .hex-map {
+      grid-template-columns: repeat(6, var(--hex-half));
+      width: calc(6 * var(--hex-half));
+    }
+
+    .hex-tile {
+      grid-column: var(--m-col) / span 2;
+      grid-row: var(--m-row);
+    }
+
+    .hex-face {
+      padding: 15px 8px 13px;
+      gap: 4px;
+    }
+
+    .hex-art {
+      width: 34px;
+      height: 34px;
+    }
+
+    .hex-title {
+      font-size: 0.69rem;
+      line-height: 1.14;
+    }
+
+    .controls {
+      width: 100%;
+    }
+
+    .btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: 8px 12px;
+      font-size: 0.83rem;
+    }
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    .hover-card {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    .hex-tile:hover,
+    .hex-tile:focus-visible {
+      transform: none;
+    }
+  }
 </style>
 </head>
 <body>
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-<!-- Компактная шапка -->
-<header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 mb-6 border-b border-[#2D323E]">
-<div>
-<h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#F1F3F5]">
-Цена цивилизации
-</h1>
-<p class="mt-1 text-sm text-[#9BA3B4]">
-Выключай недостатки — и смотри, какие привычные явления исчезнут вместе с ними.
-</p>
-</div>
-<div class="flex flex-wrap items-center gap-2.5">
-<div
-id="counterBadge"
-class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-semibold border border-[#549682]/40 bg-[#549682]/15 text-[#86CBB6]"
-aria-live="polite"
->
-<span class="w-2 h-2 rounded-full bg-current"></span>
-<span id="counterText">Сохранено явлений: 24 / 24</span>
-</div>
-<button
-id="resetBtn"
-type="button"
-disabled
-class="px-4 py-2 rounded-full text-sm font-semibold border border-[#2D323E] bg-[#1C1F26] text-[#F1F3F5] hover:bg-[#252933] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
->
-Сбросить
-</button>
-<button
-id="summaryBtn"
-type="button"
-class="btn-secondary-accent px-4 py-2 rounded-full text-sm font-semibold transition-colors cursor-pointer"
->
-Мой мир (итог)
-</button>
-</div>
-</header>
-<!-- ЕДИНАЯ перемешанная сетка из 30 карточек (6 недостатков + 24 явления) -->
-<main>
-<div
-id="cardsGrid"
-class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-3.5"
-aria-label="Сетка недостатков и явлений цивилизации"
-></div>
-</main>
-</div>
-<!-- Модальное окно: разбор явления -->
-<div
-id="phenomenonModal"
-class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
-role="dialog"
-aria-modal="true"
-aria-labelledby="phenomenonModalTitle"
->
-<div class="modal-panel relative w-full max-w-md rounded-2xl bg-[#1C1F26] border border-[#2D323E] p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-<button
-type="button"
-data-close="phenomenonModal"
-aria-label="Закрыть"
-class="absolute top-4 right-4 w-8 h-8 rounded-full border border-[#2D323E] bg-[#0F1115] text-[#F1F3F5] hover:bg-[#2A2F3A] flex items-center justify-center text-lg leading-none cursor-pointer"
->
-&times;
-</button>
-<div id="modalEmoji" class="text-4xl mb-2"></div>
-<h2 id="phenomenonModalTitle" class="text-xl font-bold text-[#F1F3F5] pr-8"></h2>
-<span id="modalStatusPill" class="inline-block mt-2 px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wide"></span>
-<p id="modalDesc" class="mt-4 text-sm text-[#D1D5DB] leading-relaxed"></p>
-<div class="mt-5 pt-4 border-t border-[#2D323E]">
-<div class="text-xs font-semibold uppercase tracking-wider text-[#9BA3B4] mb-2.5">
-Связанные недостатки и их корни:
-</div>
-<div id="modalDeps" class="space-y-2"></div>
-</div>
-</div>
-</div>
-<!-- Модальное окно: Мой мир (итог) -->
-<div
-id="summaryModal"
-class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
-role="dialog"
-aria-modal="true"
-aria-labelledby="summaryModalTitle"
->
-<div class="modal-panel relative w-full max-w-lg rounded-2xl bg-[#1C1F26] border border-[#2D323E] p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-<button
-type="button"
-data-close="summaryModal"
-aria-label="Закрыть"
-class="absolute top-4 right-4 w-8 h-8 rounded-full border border-[#2D323E] bg-[#0F1115] text-[#F1F3F5] hover:bg-[#2A2F3A] flex items-center justify-center text-lg leading-none cursor-pointer"
->
-&times;
-</button>
-<div class="text-3xl mb-1">🌍</div>
-<h2 id="summaryModalTitle" class="text-xl font-bold text-[#F1F3F5] pr-8">Мой мир: итог</h2>
-<div class="mt-4 p-4 rounded-xl bg-[#0F1115] border border-[#2D323E] text-center">
-<div id="summaryCount" class="text-3xl font-extrabold text-[#549682]">24 / 24</div>
-<div class="text-xs text-[#9BA3B4] mt-1">привычных явлений сохранилось</div>
-<p id="summaryVerdict" class="mt-2 text-sm font-medium text-[#F1F3F5]"></p>
-</div>
-<div id="summaryContent" class="mt-4 space-y-4"></div>
-<div class="mt-6 flex flex-wrap gap-2.5">
-<button
-id="copySummaryBtn"
-type="button"
-class="btn-secondary-accent flex-1 min-w-[160px] px-4 py-2.5 rounded-full text-sm font-semibold transition-colors cursor-pointer"
->
-Скопировать итог
-</button>
-<button
-type="button"
-data-close="summaryModal"
-class="flex-1 min-w-[120px] px-4 py-2.5 rounded-full text-sm font-semibold border border-[#2D323E] bg-[#0F1115] text-[#F1F3F5] hover:bg-[#252933] transition-colors cursor-pointer"
->
-Закрыть
-</button>
-</div>
-</div>
-</div>
+  <aside id="hoverCard" class="hover-card" data-visible="false" aria-hidden="true">
+    <div class="hover-art">
+      <div class="hover-art-rim"></div>
+      <div id="hoverArtFace" class="hover-art-face"></div>
+    </div>
+    <div class="hover-body">
+      <div id="hoverKind" class="hover-kind"></div>
+      <h2 id="hoverTitle" class="hover-title"></h2>
+      <p id="hoverDesc" class="hover-desc"></p>
+      <p id="hoverHint" class="hover-hint"></p>
+    </div>
+  </aside>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Цена цивилизации</h1>
+        <p>Вычеркните недостатки прошлого — посмотрите, что исчезнет из нашей жизни.</p>
+      </div>
+      <div class="controls">
+        <div id="counterPill" class="counter-pill" data-warn="false" aria-live="polite">
+          <span class="counter-dot" aria-hidden="true"></span>
+          <span id="counterText">Уцелело: 24 из 24</span>
+        </div>
+        <button id="shuffleBtn" class="btn" type="button">Перемешать карту</button>
+        <button id="resetBtn" class="btn" type="button" disabled>Вернуть всё</button>
+        <button id="shareBtn" class="btn" type="button">Поделиться</button>
+        <button id="summaryBtn" class="btn btn-accent" type="button">Мой мир</button>
+      </div>
+    </header>
+
+    <div class="status-strip">
+      <p id="statusLine" class="status-line" aria-live="polite">Наведите на любой гекс, чтобы прочесть описание. Нажмите на оранжевый недостаток, чтобы вычеркнуть его из истории.</p>
+      <div class="legend" aria-label="Обозначения цветов карты">
+        <span class="legend-item"><span class="legend-swatch swatch-flaw"></span>Недостаток</span>
+        <span class="legend-item"><span class="legend-swatch swatch-flaw-off"></span>Вычеркнут</span>
+        <span class="legend-item"><span class="legend-swatch swatch-phen"></span>Явление</span>
+        <span class="legend-item"><span class="legend-swatch swatch-lost"></span>Исчезло</span>
+      </div>
+    </div>
+
+    <main class="board-stage">
+      <div id="hexMap" class="hex-map" aria-label="Единая гексагональная карта из 30 тайлов"></div>
+    </main>
+  </div>
+
+  <dialog id="phenDialog" closedby="any" aria-labelledby="phenDialogTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="phenDialogTitle"></h2>
+        <button id="phenDialogClose" class="dialog-close" type="button" aria-label="Закрыть">&times;</button>
+      </div>
+      <span id="phenDialogPill" class="dialog-pill"></span>
+      <p id="phenDialogDesc" class="dialog-desc"></p>
+      <div class="dialog-section">
+        <h3 class="dialog-section-title">Какие недостатки это породили</h3>
+        <div id="phenDialogDeps" class="dep-list"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="summaryDialog" closedby="any" aria-labelledby="summaryDialogTitle">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="summaryDialogTitle">Мой мир: итог</h2>
+        <button id="summaryDialogClose" class="dialog-close" type="button" aria-label="Закрыть">&times;</button>
+      </div>
+      <div class="summary-score">
+        <div id="summaryCount" class="summary-num">24 из 24</div>
+        <p id="summaryVerdict" class="summary-verdict"></p>
+      </div>
+      <div class="dialog-section">
+        <h3 class="dialog-section-title">Вычеркнутые недостатки</h3>
+        <div id="summaryFlaws" class="summary-tags"></div>
+      </div>
+      <div class="dialog-section">
+        <h3 class="dialog-section-title">Что исчезло из нашей жизни</h3>
+        <div id="summaryLost" class="summary-tags"></div>
+      </div>
+      <div class="dialog-actions">
+        <button id="copySummaryBtn" class="btn btn-accent" type="button">Скопировать итог</button>
+        <button id="summaryCloseBtn" class="btn" type="button">Закрыть</button>
+      </div>
+    </div>
+  </dialog>
+
 <script>
 (function () {
-// ===========================
-// 1. Данные: 6 недостатков
-// ===========================
-const FLAWS = [
-{
-id: "caries",
-icon: "🦷",
-title: "Кариес и тяга к сладкому",
-root: "Переход к земледелию и выращиванию злаков в неолите, а позже — массовое производство сахара."
-},
-{
-id: "fomo",
-icon: "😰",
-title: "FOMO и тревога",
-root: "Эволюционный страх изгнания из племени в палеолите, где одиночество равнялось гибели."
-},
-{
-id: "slavery",
-icon: "⛓️",
-title: "Трансатлантическое рабство",
-root: "Колумбов обмен и экономика плантаций в Новом Свете после 1492 года."
-},
-{
-id: "zoonosis",
-icon: "🦠",
-title: "Зоонозы (оспа, корь, туберкулез)",
-root: "Одомашнивание скота (коров, свиней, коз, птицы) и тесная жизнь рядом с животными."
-},
-{
-id: "work",
-icon: "⏰",
-title: "График 9–5 и рутинный труд",
-root: "Оседлость, земледелие и необходимость ежедневно обслуживать запасы и инфраструктуру."
-},
-{
-id: "monoculture",
-icon: "🌾",
-title: "Уязвимость монокультур",
-root: "Тысячелетняя селекция удобных, но генетически однообразных высокоурожайных сортов."
-}
-];
-// ===========================
-// 2. Данные: 24 явления
-// ===========================
-const PHENOMENA = [
-{
-id: 1,
-icon: "🍝",
-title: "Паста с томатами",
-deps: ["caries", "slavery", "monoculture"],
-desc: "Пшеница для пасты появилась благодаря земледелию и селекции, а томаты попали в Европу из Америки в ходе Колумбова обмена."
-},
-{
-id: 2,
-icon: "☕",
-title: "Капучино",
-deps: ["zoonosis"],
-desc: "Без одомашнивания коров нет молока для молочной пенки — а значит, и привычного капучино."
-},
-{
-id: 3,
-icon: "🧀",
-title: "Сыр и масло",
-deps: ["zoonosis"],
-desc: "Молочные продукты существуют только благодаря скотоводству и тесной жизни людей рядом с животными."
-},
-{
-id: 4,
-icon: "🎷",
-title: "Джаз и блюз",
-deps: ["slavery"],
-desc: "Эти музыкальные жанры сформировались в культуре потомков африканцев, насильственно перевезённых в Америку."
-},
-{
-id: 5,
-icon: "🍫",
-title: "Шоколад",
-deps: ["caries", "slavery"],
-desc: "Какао распространилось из Америки после Колумбова обмена, а привычную сладость дало массовое производство сахара."
-},
-{
-id: 6,
-icon: "🍟",
-title: "Картошка фри",
-deps: ["slavery", "monoculture"],
-desc: "Картофель попал в Старый Свет из Анд и прошёл жёсткую селекцию на размер и урожайность."
-},
-{
-id: 7,
-icon: "🍿",
-title: "Кукуруза / попкорн",
-deps: ["slavery", "monoculture"],
-desc: "Кукуруза — результат тысячелетней селекции в Америке, ставший глобальной культурой после 1492 года."
-},
-{
-id: 8,
-icon: "🍌",
-title: "Сладкий банан",
-deps: ["monoculture"],
-desc: "Дикие бананы мелкие и полны твёрдых косточек. Современный сладкий сорт полностью создан селекцией."
-},
-{
-id: 9,
-icon: "🍞",
-title: "Хлеб и круассаны",
-deps: ["caries", "monoculture"],
-desc: "Злаки дали человечеству основу сытности, но вместе с ней — однообразные культуры и массовый кариес."
-},
-{
-id: 10,
-icon: "🏙️",
-title: "Мегаполис",
-deps: ["caries", "work"],
-desc: "Крупные города держатся на огромных запасах зерна и ежедневном регулярном труде миллионов людей."
-},
-{
-id: 11,
-icon: "🛒",
-title: "Супермаркет",
-deps: ["work", "monoculture"],
-desc: "Доступная еда круглый год невозможна без высокоурожайных сортов и отлаженной логистической рутины."
-},
-{
-id: 12,
-icon: "🧶",
-title: "Шерстяной свитер",
-deps: ["zoonosis"],
-desc: "Шерсть дают одомашненные овцы и козы, соседство с которыми принесло людям зоонозные инфекции."
-},
-{
-id: 13,
-icon: "👢",
-title: "Кожаная обувь",
-deps: ["zoonosis"],
-desc: "Массовое производство кожи невозможно без животноводства."
-},
-{
-id: 14,
-icon: "📱",
-title: "Соцсети и мемы",
-deps: ["fomo"],
-desc: "Без эволюционной чувствительности к мнению группы никого бы не волновали лайки, комментарии и тренды."
-},
-{
-id: 15,
-icon: "🎤",
-title: "Концерты и стадионы",
-deps: ["fomo"],
-desc: "Потребность быть частью большой группы и разделять эмоции выросла из древнего механизма кооперации."
-},
-{
-id: 16,
-icon: "🫂",
-title: "Дружба и команды",
-deps: ["fomo"],
-desc: "Эмпатия и верность «своим» опираются на ту же систему мозга, которая заставляет бояться отвержения."
-},
-{
-id: 17,
-icon: "👗",
-title: "Мода и тренды",
-deps: ["fomo"],
-desc: "Стремление выглядеть «как принято в группе» — прямое наследие страха выпасть из коллектива."
-},
-{
-id: 18,
-icon: "🏖️",
-title: "Выходные и отпуск",
-deps: ["work"],
-desc: "Само понятие отдыха существует только там, где жизнь поделена на рабочий график и свободное время."
-},
-{
-id: 19,
-icon: "💸",
-title: "Зарплата и карьера",
-deps: ["work"],
-desc: "Учёт рабочих часов, накопление и долгосрочное планирование родились вместе с оседлостью."
-},
-{
-id: 20,
-icon: "🚰",
-title: "Водопровод и дороги",
-deps: ["work"],
-desc: "Крупная инфраструктура требует систематического, монотонного труда тысяч людей."
-},
-{
-id: 21,
-icon: "🩺",
-title: "Узкие профессии",
-deps: ["caries"],
-desc: "Врачи, учёные и инженеры появляются только тогда, когда земледелие освобождает часть общества от поиска еды."
-},
-{
-id: 22,
-icon: "🥩",
-title: "Стейк на заказ",
-deps: ["zoonosis"],
-desc: "Предсказуемый доступ к мясу возможен только благодаря одомашненному скоту."
-},
-{
-id: 23,
-icon: "🌶️",
-title: "Острая кухня",
-deps: ["slavery"],
-desc: "Перец чили распространился по Азии и Европе из Америки в ходе Колумбова обмена."
-},
-{
-id: 24,
-icon: "🐎",
-title: "Конный спорт / плуг",
-deps: ["zoonosis"],
-desc: "Приручение лошади и тяглового скота ускорило транспорт и земледелие, но сблизило людей с патогенами."
-}
-];
-// ===========================
-// 3. Состояние и перемешивание
-// ===========================
-const flawMap = {};
-FLAWS.forEach(function (f) {
-flawMap[f.id] = f;
-});
-const turnedOffFlaws = new Set();
-// Детерминированное перемешивание (Fisher-Yates), чтобы 6 недостатков распределялись равномерно
-function buildShuffledItems() {
-const items = [];
-FLAWS.forEach(function (f) {
-items.push({ kind: "flaw", data: f });
-});
-PHENOMENA.forEach(function (p) {
-items.push({ kind: "phenomenon", data: p });
-});
-let seed = 4202612;
-function nextRand() {
-seed = (seed * 1664525 + 1013904223) % 4294967296;
-return seed / 4294967296;
-}
-for (let i = items.length - 1; i > 0; i--) {
-const j = Math.floor(nextRand() * (i + 1));
-const tmp = items[i];
-items[i] = items[j];
-items[j] = tmp;
-}
-return items;
-}
-const ALL_ITEMS = buildShuffledItems();
-// ===========================
-// 4. Инициализация после DOMContentLoaded
-// ===========================
-function init() {
-const cardsGrid = document.getElementById("cardsGrid");
-const counterBadge = document.getElementById("counterBadge");
-const counterText = document.getElementById("counterText");
-const resetBtn = document.getElementById("resetBtn");
-const summaryBtn = document.getElementById("summaryBtn");
-const copySummaryBtn = document.getElementById("copySummaryBtn");
-function getStats() {
-const lost = PHENOMENA.filter(function (p) {
-return p.deps.some(function (id) {
-return turnedOffFlaws.has(id);
-});
-});
-return {
-lost: lost,
-savedCount: PHENOMENA.length - lost.length
-};
-}
-function getVerdict(savedCount) {
-if (savedCount === PHENOMENA.length) {
-return "Классический XXI век: со стоматологом, будильником и капучино.";
-}
-if (savedCount >= 16) {
-return "Лёгкий тюнинг истории: пара неудобств ушла, но цивилизация устояла.";
-}
-if (savedCount >= 8) {
-return "Смелый даунгрейд: вы выменяли привычный комфорт на спокойствие.";
-}
-return "Добро пожаловать в палеолит! Зато зубы целы и никто не пишет в рабочих чатах.";
-}
-function renderGrid() {
-cardsGrid.innerHTML = "";
-ALL_ITEMS.forEach(function (item) {
-const btn = document.createElement("button");
-btn.type = "button";
-if (item.kind === "flaw") {
-const flaw = item.data;
-const isOff = turnedOffFlaws.has(flaw.id);
-btn.className = "flaw-card rounded-xl p-3.5 min-h-[124px] flex flex-col justify-between text-left cursor-pointer" + (isOff ? " is-off" : "");
-btn.setAttribute("aria-pressed", String(isOff));
-btn.innerHTML =
-'<div class="w-full flex items-center justify-between gap-2">' +
-'<span class="flaw-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold">' +
-(isOff ? "Выкл" : "Вкл") +
-"</span>" +
-'<span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>' +
-"</div>" +
-'<div class="mt-2">' +
-'<div class="text-xl leading-none mb-1.5" aria-hidden="true">' + flaw.icon + "</div>" +
-'<div class="flaw-title text-sm font-bold leading-snug">' + flaw.title + "</div>" +
-"</div>";
-// Клик включает/выключает недостаток. Hover НЕ подсвечивает связанные карточки.
-btn.addEventListener("click", function () {
-if (turnedOffFlaws.has(flaw.id)) {
-turnedOffFlaws.delete(flaw.id);
-} else {
-turnedOffFlaws.add(flaw.id);
-}
-updateUI();
-});
-} else {
-const p = item.data;
-const isLost = p.deps.some(function (id) {
-return turnedOffFlaws.has(id);
-});
-btn.className = "phenomenon-card rounded-xl p-3.5 min-h-[124px] flex flex-col items-center justify-center text-center gap-2 cursor-pointer" + (isLost ? " is-lost" : "");
-btn.innerHTML =
-'<div class="text-3xl leading-none" aria-hidden="true">' + p.icon + "</div>" +
-'<div class="phenomenon-title text-sm font-semibold leading-snug">' + p.title + "</div>";
-btn.addEventListener("click", function () {
-openPhenomenonModal(p);
-});
-}
-cardsGrid.appendChild(btn);
-});
-}
-function updateUI() {
-const stats = getStats();
-counterText.textContent = "Сохранено явлений: " + stats.savedCount + " / " + PHENOMENA.length;
-counterBadge.className = "inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-semibold border";
-if (stats.savedCount < 10) {
-counterBadge.className += " border-[#E06D43]/50 bg-[#E06D43]/15 text-[#F4A282]";
-} else if (stats.savedCount < 20) {
-counterBadge.className += " border-amber-500/40 bg-amber-500/15 text-amber-300";
-} else {
-counterBadge.className += " border-[#549682]/40 bg-[#549682]/15 text-[#86CBB6]";
-}
-resetBtn.disabled = turnedOffFlaws.size === 0;
-renderGrid();
-}
-function openModal(id) {
-document.getElementById(id).classList.add("is-open");
-}
-function closeModal(id) {
-document.getElementById(id).classList.remove("is-open");
-}
-function openPhenomenonModal(p) {
-const isLost = p.deps.some(function (id) {
-return turnedOffFlaws.has(id);
-});
-document.getElementById("modalEmoji").textContent = p.icon;
-document.getElementById("phenomenonModalTitle").textContent = p.title;
-const statusPill = document.getElementById("modalStatusPill");
-if (isLost) {
-statusPill.textContent = "Исчезло";
-statusPill.className = "inline-block mt-2 px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wide bg-[#E06D43]/20 text-[#F4A282] border border-[#E06D43]/40";
-} else {
-statusPill.textContent = "Активно";
-statusPill.className = "inline-block mt-2 px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wide bg-[#549682]/20 text-[#86CBB6] border border-[#549682]/40";
-}
-document.getElementById("modalDesc").textContent = p.desc;
-const depsContainer = document.getElementById("modalDeps");
-depsContainer.innerHTML = p.deps.map(function (id) {
-const flaw = flawMap[id];
-const isOff = turnedOffFlaws.has(id);
-return (
-'<div class="p-3 rounded-lg border ' +
-(isOff ? "border-[#E06D43]/50 bg-[#E06D43]/10" : "border-[#2D323E] bg-[#0F1115]") +
-'">' +
-'<div class="flex items-center justify-between gap-2 text-sm font-semibold text-[#F1F3F5]">' +
-"<span>" + flaw.icon + " " + flaw.title + "</span>" +
-'<span class="text-xs ' + (isOff ? "text-[#E06D43]" : "text-[#86CBB6]") + '">' +
-(isOff ? "Выключен" : "Включён") +
-"</span>" +
-"</div>" +
-'<div class="mt-1 text-xs text-[#9BA3B4] leading-relaxed">' + flaw.root + "</div>" +
-"</div>"
-);
-}).join("");
-openModal("phenomenonModal");
-}
-function openSummaryModal() {
-const stats = getStats();
-const countEl = document.getElementById("summaryCount");
-countEl.textContent = stats.savedCount + " / " + PHENOMENA.length;
-countEl.className = "text-3xl font-extrabold " + (stats.savedCount < 10 ? "text-[#E06D43]" : stats.savedCount < 20 ? "text-amber-300" : "text-[#549682]");
-document.getElementById("summaryVerdict").textContent = getVerdict(stats.savedCount);
-const contentEl = document.getElementById("summaryContent");
-if (turnedOffFlaws.size === 0) {
-contentEl.innerHTML =
-'<p class="text-sm text-[#9BA3B4] text-center">' +
-"Вы пока не выключили ни одного недостатка. Нажмите на карточки-тумблеры в сетке, чтобы увидеть цену цивилизации." +
-"</p>";
-} else {
-const offList = Array.from(turnedOffFlaws).map(function (id) {
-return flawMap[id].icon + " " + flawMap[id].title;
-});
-const lostTags = stats.lost.map(function (p) {
-return '<span class="px-2.5 py-1 rounded-lg text-xs bg-[#E06D43]/15 border border-[#E06D43]/35 text-[#F6BEA8]">' + p.icon + " " + p.title + "</span>";
-}).join("");
-contentEl.innerHTML =
-"<div>" +
-'<div class="text-xs font-semibold uppercase tracking-wider text-[#9BA3B4] mb-1.5">Выключенные недостатки (' + offList.length + "):</div>" +
-'<div class="text-sm text-[#F1F3F5]">' + offList.join(", ") + "</div>" +
-"</div>" +
-"<div>" +
-'<div class="text-xs font-semibold uppercase tracking-wider text-[#9BA3B4] mb-2">Потерянные явления (' + stats.lost.length + "):</div>" +
-'<div class="flex flex-wrap gap-1.5">' + lostTags + "</div>" +
-"</div>";
-}
-copySummaryBtn.textContent = "Скопировать итог";
-openModal("summaryModal");
-}
-function copySummary() {
-const stats = getStats();
-const offNames = Array.from(turnedOffFlaws).map(function (id) {
-return flawMap[id].title;
-});
-let text = "Цена цивилизации: сохранено " + stats.savedCount + " из " + PHENOMENA.length + " привычных явлений.\n";
-if (offNames.length > 0) {
-text += "❌ Выключено: " + offNames.join(", ") + ".\n";
-text += "💨 Потеряно: " + stats.lost.map(function (p) { return p.title; }).join(", ") + ".\n";
-}
-text += getVerdict(stats.savedCount);
-try {
-const ta = document.createElement("textarea");
-ta.value = text;
-ta.style.position = "fixed";
-ta.style.opacity = "0";
-document.body.appendChild(ta);
-ta.select();
-document.execCommand("copy");
-document.body.removeChild(ta);
-copySummaryBtn.textContent = "Скопировано!";
-setTimeout(function () {
-copySummaryBtn.textContent = "Скопировать итог";
-}, 2000);
-} catch (e) {
-copySummaryBtn.textContent = "Не удалось скопировать";
-}
-}
-// Слушатели событий
-resetBtn.addEventListener("click", function () {
-turnedOffFlaws.clear();
-updateUI();
-});
-summaryBtn.addEventListener("click", openSummaryModal);
-copySummaryBtn.addEventListener("click", copySummary);
-document.querySelectorAll("[data-close]").forEach(function (btn) {
-btn.addEventListener("click", function () {
-closeModal(btn.getAttribute("data-close"));
-});
-});
-document.querySelectorAll(".modal-backdrop").forEach(function (backdrop) {
-backdrop.addEventListener("click", function (e) {
-if (e.target === backdrop) {
-closeModal(backdrop.id);
-}
-});
-});
-document.addEventListener("keydown", function (e) {
-if (e.key === "Escape") {
-closeModal("phenomenonModal");
-closeModal("summaryModal");
-}
-});
-// Первый рендер всех 30 карточек
-updateUI();
-}
-if (document.readyState === "loading") {
-document.addEventListener("DOMContentLoaded", init);
-} else {
-init();
-}
+  "use strict";
+
+  const FLAWS = [
+    {
+      id: "caries",
+      title: "Кариес и тяга к сладкому",
+      root: "Переход к земледелию и выращиванию злаков в неолите, а позже — массовое производство сахара."
+    },
+    {
+      id: "fomo",
+      title: "FOMO и тревога",
+      root: "Эволюционный страх изгнания из племени в палеолите, где одиночество равнялось гибели."
+    },
+    {
+      id: "slavery",
+      title: "Трансатлантическое рабство",
+      root: "Колумбов обмен и экономика плантаций в Новом Свете после 1492 года."
+    },
+    {
+      id: "zoonosis",
+      title: "Зоонозы (оспа, корь, туберкулез)",
+      root: "Одомашнивание скота (коров, свиней, коз, птицы) и тесная жизнь рядом с животными."
+    },
+    {
+      id: "work",
+      title: "График 9–5 и рутинный труд",
+      root: "Оседлость, земледелие и необходимость ежедневно обслуживать запасы и инфраструктуру."
+    },
+    {
+      id: "monoculture",
+      title: "Уязвимость монокультур",
+      root: "Тысячелетняя селекция удобных, но генетически однообразных высокоурожайных сортов."
+    }
+  ];
+
+  const PHENOMENA = [
+    {
+      id: 1,
+      title: "Паста с томатами",
+      deps: ["caries", "slavery", "monoculture"],
+      desc: "Пшеница для пасты появилась благодаря земледелию и селекции, а томаты попали в Европу из Америки в ходе Колумбова обмена."
+    },
+    {
+      id: 2,
+      title: "Капучино",
+      deps: ["zoonosis"],
+      desc: "Без одомашнивания коров нет молока для молочной пенки — а значит, и привычного капучино."
+    },
+    {
+      id: 3,
+      title: "Сыр и масло",
+      deps: ["zoonosis"],
+      desc: "Молочные продукты существуют только благодаря скотоводству и тесной жизни людей рядом с животными."
+    },
+    {
+      id: 4,
+      title: "Джаз и блюз",
+      deps: ["slavery"],
+      desc: "Эти музыкальные жанры сформировались в культуре потомков африканцев, насильственно перевезённых в Америку."
+    },
+    {
+      id: 5,
+      title: "Шоколад",
+      deps: ["caries", "slavery"],
+      desc: "Какао распространилось из Америки после Колумбова обмена, а привычную сладость дало массовое производство сахара."
+    },
+    {
+      id: 6,
+      title: "Картошка фри",
+      deps: ["slavery", "monoculture"],
+      desc: "Картофель попал в Старый Свет из Анд и прошёл жёсткую селекцию на размер и урожайность."
+    },
+    {
+      id: 7,
+      title: "Кукуруза / попкорн",
+      deps: ["slavery", "monoculture"],
+      desc: "Кукуруза — результат тысячелетней селекции в Америке, ставший глобальной культурой после 1492 года."
+    },
+    {
+      id: 8,
+      title: "Сладкий банан",
+      deps: ["monoculture"],
+      desc: "Дикие бананы мелкие и полны твёрдых косточек. Современный сладкий сорт полностью создан селекцией."
+    },
+    {
+      id: 9,
+      title: "Хлеб и круассаны",
+      deps: ["caries", "monoculture"],
+      desc: "Злаки дали человечеству основу сытности, но вместе с ней — однообразные культуры и массовый кариес."
+    },
+    {
+      id: 10,
+      title: "Мегаполис",
+      deps: ["caries", "work"],
+      desc: "Крупные города держатся на огромных запасах зерна и ежедневном регулярном труде миллионов людей."
+    },
+    {
+      id: 11,
+      title: "Супермаркет",
+      deps: ["work", "monoculture"],
+      desc: "Доступная еда круглый год невозможна без высокоурожайных сортов и отлаженной логистической рутины."
+    },
+    {
+      id: 12,
+      title: "Шерстяной свитер",
+      deps: ["zoonosis"],
+      desc: "Шерсть дают одомашненные овцы и козы, соседство с которыми принесло людям зоонозные инфекции."
+    },
+    {
+      id: 13,
+      title: "Кожаная обувь",
+      deps: ["zoonosis"],
+      desc: "Массовое производство кожи невозможно без животноводства."
+    },
+    {
+      id: 14,
+      title: "Соцсети и мемы",
+      deps: ["fomo"],
+      desc: "Без эволюционной чувствительности к мнению группы никого бы не волновали лайки, комментарии и тренды."
+    },
+    {
+      id: 15,
+      title: "Концерты и стадионы",
+      deps: ["fomo"],
+      desc: "Потребность быть частью большой группы и разделять эмоции выросла из древнего механизма кооперации."
+    },
+    {
+      id: 16,
+      title: "Дружба и команды",
+      deps: ["fomo"],
+      desc: "Эмпатия и верность «своим» опираются на ту же систему мозга, которая заставляет бояться отвержения."
+    },
+    {
+      id: 17,
+      title: "Мода и тренды",
+      deps: ["fomo"],
+      desc: "Стремление выглядеть «как принято в группе» — прямое наследие страха выпасть из коллектива."
+    },
+    {
+      id: 18,
+      title: "Выходные и отпуск",
+      deps: ["work"],
+      desc: "Само понятие отдыха существует только там, где жизнь поделена на рабочий график и свободное время."
+    },
+    {
+      id: 19,
+      title: "Зарплата и карьера",
+      deps: ["work"],
+      desc: "Учёт рабочих часов, накопление и долгосрочное планирование родились вместе с оседлостью."
+    },
+    {
+      id: 20,
+      title: "Водопровод и дороги",
+      deps: ["work"],
+      desc: "Крупная инфраструктура требует систематического, монотонного труда тысяч людей."
+    },
+    {
+      id: 21,
+      title: "Узкие профессии",
+      deps: ["caries"],
+      desc: "Врачи, учёные и инженеры появляются только тогда, когда земледелие освобождает часть общества от поиска еды."
+    },
+    {
+      id: 22,
+      title: "Стейк на заказ",
+      deps: ["zoonosis"],
+      desc: "Предсказуемый доступ к мясу возможен только благодаря одомашненному скоту."
+    },
+    {
+      id: 23,
+      title: "Острая кухня",
+      deps: ["slavery"],
+      desc: "Перец чили распространился по Азии и Европе из Америки в ходе Колумбова обмена."
+    },
+    {
+      id: 24,
+      title: "Конный спорт / плуг",
+      deps: ["zoonosis"],
+      desc: "Приручение лошади и тяглового скота ускорило транспорт и земледелие, но сблизило людей с патогенами."
+    }
+  ];
+
+  // 6 спокойных цветов для 24 явлений (по 4 на цвет, независимы от групп связей)
+  const CALM_HUES = ["blue", "green", "yellow", "purple", "brown", "cyan"];
+  const PREVIEW_GRADIENTS = {
+    blue: ["#376792", "#274D70"],
+    green: ["#407B66", "#2E5F4D"],
+    yellow: ["#D6B254", "#BD9639"],
+    purple: ["#6E5888", "#54406B"],
+    brown: ["#825E45", "#654631"],
+    cyan: ["#4485A2", "#316983"],
+    flaw: ["#DC6B23", "#B94F12"],
+    flawOff: ["#74261E", "#561913"],
+    lost: ["#BFB28E", "#B2A47F"]
+  };
+
+  // Координаты 30 гексов для desktop (3-4-5-6-5-4-3) и mobile (3-2-3-2...)
+  const DESKTOP_ROWS = [3, 4, 5, 6, 5, 4, 3];
+  const DESKTOP_SLOTS = [];
+  DESKTOP_ROWS.forEach((count, rowIdx) => {
+    const startCol = (12 - count * 2) / 2 + 1;
+    for (let i = 0; i < count; i++) {
+      DESKTOP_SLOTS.push({ col: startCol + i * 2, row: rowIdx + 1 });
+    }
+  });
+
+  const MOBILE_SLOTS = [];
+  for (let r = 0; r < 12; r++) {
+    const isThree = r % 2 === 0;
+    const count = isThree ? 3 : 2;
+    const startCol = isThree ? 1 : 2;
+    for (let i = 0; i < count; i++) {
+      MOBILE_SLOTS.push({ col: startCol + i * 2, row: r + 1 });
+    }
+  }
+
+  const flawMap = new Map(FLAWS.map((f) => [f.id, f]));
+  const phenHueMap = new Map();
+  PHENOMENA.forEach((p, idx) => {
+    phenHueMap.set(p.id, CALM_HUES[idx % CALM_HUES.length]);
+  });
+
+  const turnedOffFlaws = new Set();
+  const tileNodes = new Map();
+  let lastTriggerEl = null;
+  let hoveredKey = null;
+
+  const hexMapEl = document.getElementById("hexMap");
+  const counterPillEl = document.getElementById("counterPill");
+  const counterTextEl = document.getElementById("counterText");
+  const statusLineEl = document.getElementById("statusLine");
+  const shuffleBtn = document.getElementById("shuffleBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const shareBtn = document.getElementById("shareBtn");
+  const summaryBtn = document.getElementById("summaryBtn");
+
+  const hoverCardEl = document.getElementById("hoverCard");
+  const hoverArtFaceEl = document.getElementById("hoverArtFace");
+  const hoverKindEl = document.getElementById("hoverKind");
+  const hoverTitleEl = document.getElementById("hoverTitle");
+  const hoverDescEl = document.getElementById("hoverDesc");
+  const hoverHintEl = document.getElementById("hoverHint");
+
+  const phenDialog = document.getElementById("phenDialog");
+  const phenDialogTitle = document.getElementById("phenDialogTitle");
+  const phenDialogPill = document.getElementById("phenDialogPill");
+  const phenDialogDesc = document.getElementById("phenDialogDesc");
+  const phenDialogDeps = document.getElementById("phenDialogDeps");
+  const phenDialogClose = document.getElementById("phenDialogClose");
+
+  const summaryDialog = document.getElementById("summaryDialog");
+  const summaryCount = document.getElementById("summaryCount");
+  const summaryVerdict = document.getElementById("summaryVerdict");
+  const summaryFlaws = document.getElementById("summaryFlaws");
+  const summaryLost = document.getElementById("summaryLost");
+  const copySummaryBtn = document.getElementById("copySummaryBtn");
+  const summaryDialogClose = document.getElementById("summaryDialogClose");
+  const summaryCloseBtn = document.getElementById("summaryCloseBtn");
+
+  // Fisher-Yates shuffle
+  function fisherYates(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function isPhenLost(phen) {
+    return phen.deps.some((d) => turnedOffFlaws.has(d));
+  }
+
+  function countSurvived() {
+    let survived = 0;
+    for (const p of PHENOMENA) {
+      if (!isPhenLost(p)) survived++;
+    }
+    return survived;
+  }
+
+  function pluralRu(n, one, few, many) {
+    const mod100 = n % 100;
+    const mod10 = n % 10;
+    if (mod100 >= 11 && mod100 <= 19) return many;
+    if (mod10 === 1) return one;
+    if (mod10 >= 2 && mod10 <= 4) return few;
+    return many;
+  }
+
+  function syncUrlFromState() {
+    try {
+      const url = new URL(window.location.href);
+      if (turnedOffFlaws.size > 0) {
+        url.searchParams.set("off", Array.from(turnedOffFlaws).join(","));
+      } else {
+        url.searchParams.delete("off");
+      }
+      window.history.replaceState(null, "", url.toString());
+    } catch (_) {
+      // Safe fallback on file:// or restricted environments
+    }
+  }
+
+  function loadStateFromUrl() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const raw = params.get("off");
+      if (!raw) return;
+      raw.split(",").forEach((id) => {
+        const clean = id.trim();
+        if (flawMap.has(clean)) turnedOffFlaws.add(clean);
+      });
+    } catch (_) {
+      // Ignore malformed URL params
+    }
+  }
+
+  function showHoverCard(item) {
+    hoveredKey = item.key;
+    let grad = PREVIEW_GRADIENTS.flaw;
+    if (item.kind === "flaw") {
+      const isOff = turnedOffFlaws.has(item.data.id);
+      grad = isOff ? PREVIEW_GRADIENTS.flawOff : PREVIEW_GRADIENTS.flaw;
+      hoverKindEl.textContent = isOff ? "Недостаток вычеркнут" : "Недостаток прошлого";
+      hoverTitleEl.textContent = item.data.title;
+      hoverDescEl.textContent = item.data.root;
+      hoverHintEl.textContent = isOff
+        ? "Нажмите на гекс, чтобы вернуть в историю."
+        : "Нажмите на гекс, чтобы вычеркнуть из истории.";
+    } else {
+      const lost = isPhenLost(item.data);
+      const hue = phenHueMap.get(item.data.id);
+      grad = lost ? PREVIEW_GRADIENTS.lost : PREVIEW_GRADIENTS[hue];
+      hoverKindEl.textContent = lost ? "Исчезло из жизни" : "Явление цивилизации";
+      hoverTitleEl.textContent = item.data.title;
+      hoverDescEl.textContent = item.data.desc;
+      hoverHintEl.textContent = "Нажмите на гекс, чтобы увидеть связанные недостатки.";
+    }
+    hoverArtFaceEl.style.setProperty("--preview-top", grad[0]);
+    hoverArtFaceEl.style.setProperty("--preview-bot", grad[1]);
+    hoverCardEl.dataset.visible = "true";
+    hoverCardEl.setAttribute("aria-hidden", "false");
+  }
+
+  function hideHoverCard() {
+    hoveredKey = null;
+    hoverCardEl.dataset.visible = "false";
+    hoverCardEl.setAttribute("aria-hidden", "true");
+  }
+
+  function createTile(item, index) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "hex-tile";
+    btn.dataset.kind = item.kind;
+    btn.dataset.key = item.key;
+    if (item.kind === "phenomenon") {
+      btn.dataset.hue = phenHueMap.get(item.data.id);
+      btn.dataset.lost = "false";
+    } else {
+      btn.setAttribute("aria-pressed", "false");
+    }
+
+    const dSlot = DESKTOP_SLOTS[index];
+    const mSlot = MOBILE_SLOTS[index];
+    btn.style.setProperty("--d-col", String(dSlot.col));
+    btn.style.setProperty("--d-row", String(dSlot.row));
+    btn.style.setProperty("--m-col", String(mSlot.col));
+    btn.style.setProperty("--m-row", String(mSlot.row));
+
+    const rim = document.createElement("span");
+    rim.className = "hex-rim";
+    rim.setAttribute("aria-hidden", "true");
+
+    const face = document.createElement("span");
+    face.className = "hex-face";
+
+    const art = document.createElement("span");
+    art.className = "hex-art";
+    art.dataset.assetSlot = item.key;
+    art.setAttribute("aria-hidden", "true");
+
+    const title = document.createElement("span");
+    title.className = "hex-title";
+    title.textContent = item.data.title;
+
+    face.appendChild(art);
+    face.appendChild(title);
+    btn.appendChild(rim);
+    btn.appendChild(face);
+
+    btn.addEventListener("pointerenter", (ev) => {
+      if (ev.pointerType !== "touch") showHoverCard(item);
+    });
+    btn.addEventListener("focus", () => showHoverCard(item));
+    btn.addEventListener("pointerleave", () => {
+      if (hoveredKey === item.key) hideHoverCard();
+    });
+    btn.addEventListener("blur", () => {
+      if (hoveredKey === item.key) hideHoverCard();
+    });
+
+    btn.addEventListener("click", () => {
+      if (item.kind === "flaw") {
+        toggleFlaw(item.data.id);
+        if (hoveredKey === item.key) showHoverCard(item);
+      } else {
+        openPhenDialog(item.data, btn);
+      }
+    });
+
+    tileNodes.set(item.key, { btn, item });
+    return btn;
+  }
+
+  function buildBoard() {
+    const allItems = [
+      ...FLAWS.map((f) => ({ kind: "flaw", key: `flaw-${f.id}`, data: f })),
+      ...PHENOMENA.map((p) => ({ kind: "phenomenon", key: `phen-${p.id}`, data: p }))
+    ];
+    const shuffled = fisherYates(allItems);
+
+    // Очищаем и перестраиваем сетку только при инициализации или явном «Перемешать карту»
+    hexMapEl.replaceChildren();
+    tileNodes.clear();
+
+    const frag = document.createDocumentFragment();
+    shuffled.forEach((item, idx) => {
+      frag.appendChild(createTile(item, idx));
+    });
+    hexMapEl.appendChild(frag);
+    updateStates(null);
+  }
+
+  function updateStates(lastFlawChange) {
+    // Точечное обновление атрибутов без пересоздания DOM (фокус сохраняется)
+    for (const f of FLAWS) {
+      const entry = tileNodes.get(`flaw-${f.id}`);
+      if (!entry) continue;
+      const isOff = turnedOffFlaws.has(f.id);
+      entry.btn.setAttribute("aria-pressed", isOff ? "true" : "false");
+    }
+
+    let lostCount = 0;
+    for (const p of PHENOMENA) {
+      const entry = tileNodes.get(`phen-${p.id}`);
+      if (!entry) continue;
+      const lost = isPhenLost(p);
+      if (lost) lostCount++;
+      entry.btn.dataset.lost = lost ? "true" : "false";
+    }
+
+    const survived = PHENOMENA.length - lostCount;
+    counterTextEl.textContent = `Уцелело: ${survived} из ${PHENOMENA.length}`;
+    counterPillEl.dataset.warn = lostCount > 0 ? "true" : "false";
+    resetBtn.disabled = turnedOffFlaws.size === 0;
+
+    if (lastFlawChange) {
+      const flaw = flawMap.get(lastFlawChange.id);
+      if (lastFlawChange.turnedOff) {
+        const affected = PHENOMENA.filter((p) => p.deps.includes(lastFlawChange.id)).length;
+        statusLineEl.textContent = `Вычеркнули «${flaw.title}» — под ударом ${affected} ${pluralRu(affected, "явление", "явления", "явлений")}, всего уцелело ${survived} из ${PHENOMENA.length}.`;
+      } else {
+        statusLineEl.textContent = `Вернули «${flaw.title}» — сейчас уцелело ${survived} из ${PHENOMENA.length}.`;
+      }
+    } else if (turnedOffFlaws.size === 0) {
+      statusLineEl.textContent = "Наведите на любой гекс, чтобы прочесть описание. Нажмите на оранжевый недостаток, чтобы вычеркнуть его из истории.";
+    } else {
+      statusLineEl.textContent = `Вычеркнуто недостатков: ${turnedOffFlaws.size}. Уцелело ${survived} из ${PHENOMENA.length} явлений.`;
+    }
+
+    syncUrlFromState();
+  }
+
+  function toggleFlaw(flawId) {
+    let turnedOff;
+    if (turnedOffFlaws.has(flawId)) {
+      turnedOffFlaws.delete(flawId);
+      turnedOff = false;
+    } else {
+      turnedOffFlaws.add(flawId);
+      turnedOff = true;
+    }
+    updateStates({ id: flawId, turnedOff });
+  }
+
+  function openPhenDialog(phen, triggerEl) {
+    lastTriggerEl = triggerEl;
+    const lost = isPhenLost(phen);
+    phenDialogTitle.textContent = phen.title;
+    phenDialogPill.textContent = lost ? "Исчезло из вашей версии истории" : "Сохранилось в вашей версии истории";
+    phenDialogPill.dataset.state = lost ? "lost" : "alive";
+    phenDialogDesc.textContent = phen.desc;
+
+    phenDialogDeps.replaceChildren();
+    phen.deps.forEach((depId) => {
+      const flaw = flawMap.get(depId);
+      if (!flaw) return;
+      const isOff = turnedOffFlaws.has(depId);
+
+      const card = document.createElement("div");
+      card.className = "dep-item";
+      card.dataset.off = isOff ? "true" : "false";
+
+      const head = document.createElement("div");
+      head.className = "dep-item-head";
+
+      const name = document.createElement("span");
+      name.textContent = flaw.title;
+
+      const state = document.createElement("span");
+      state.className = "dep-state";
+      state.textContent = isOff ? "Вычеркнут" : "В истории";
+
+      head.appendChild(name);
+      head.appendChild(state);
+
+      const root = document.createElement("p");
+      root.className = "dep-root";
+      root.textContent = flaw.root;
+
+      card.appendChild(head);
+      card.appendChild(root);
+      phenDialogDeps.appendChild(card);
+    });
+
+    phenDialog.showModal();
+  }
+
+  function buildSummaryText() {
+    const survived = countSurvived();
+    const offList = FLAWS.filter((f) => turnedOffFlaws.has(f.id)).map((f) => f.title);
+    const lostList = PHENOMENA.filter((p) => isPhenLost(p)).map((p) => p.title);
+    const lines = [
+      `Цена цивилизации — уцелело ${survived} из ${PHENOMENA.length} явлений.`,
+      offList.length ? `Вычеркнуто: ${offList.join(", ")}.` : "Недостатки не вычеркнуты.",
+      lostList.length ? `Исчезло: ${lostList.join(", ")}.` : "Все привычные явления сохранились."
+    ];
+    return lines.join("\n");
+  }
+
+  function openSummaryDialog(triggerEl) {
+    lastTriggerEl = triggerEl;
+    const survived = countSurvived();
+    const lostItems = PHENOMENA.filter((p) => isPhenLost(p));
+    const offFlaws = FLAWS.filter((f) => turnedOffFlaws.has(f.id));
+
+    summaryCount.textContent = `${survived} из ${PHENOMENA.length}`;
+    if (offFlaws.length === 0) {
+      summaryVerdict.textContent = "История нетронута: все 24 явления на своих местах.";
+    } else if (survived >= 18) {
+      summaryVerdict.textContent = "Осторожная правка истории: почти вся привычная жизнь уцелела.";
+    } else if (survived >= 10) {
+      summaryVerdict.textContent = "Заметная цена: вместе с бедами прошлого исчезла большая часть привычного мира.";
+    } else {
+      summaryVerdict.textContent = "Совсем другая цивилизация: без этих корней современный мир почти не узнать.";
+    }
+
+    summaryFlaws.replaceChildren();
+    if (offFlaws.length === 0) {
+      const empty = document.createElement("span");
+      empty.className = "summary-tag";
+      empty.textContent = "Пока ничего не вычеркнуто";
+      summaryFlaws.appendChild(empty);
+    } else {
+      offFlaws.forEach((f) => {
+        const tag = document.createElement("span");
+        tag.className = "summary-tag";
+        tag.textContent = f.title;
+        summaryFlaws.appendChild(tag);
+      });
+    }
+
+    summaryLost.replaceChildren();
+    if (lostItems.length === 0) {
+      const empty = document.createElement("span");
+      empty.className = "summary-tag";
+      empty.textContent = "Потерь нет";
+      summaryLost.appendChild(empty);
+    } else {
+      lostItems.forEach((p) => {
+        const tag = document.createElement("span");
+        tag.className = "summary-tag";
+        tag.dataset.lost = "true";
+        tag.textContent = p.title;
+        summaryLost.appendChild(tag);
+      });
+    }
+
+    copySummaryBtn.textContent = "Скопировать итог";
+    summaryDialog.showModal();
+  }
+
+  function wireDialog(dlg, closeButtons) {
+    closeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => dlg.close());
+    });
+
+    // Safari fallback for closedby="any"
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      dlg.addEventListener("click", (event) => {
+        if (event.target !== dlg) return;
+        const rect = dlg.getBoundingClientRect();
+        const inside =
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width;
+        if (!inside) dlg.close();
+      });
+    }
+
+    dlg.addEventListener("close", () => {
+      if (lastTriggerEl && typeof lastTriggerEl.focus === "function") {
+        lastTriggerEl.focus();
+      }
+      lastTriggerEl = null;
+    });
+  }
+
+  wireDialog(phenDialog, [phenDialogClose]);
+  wireDialog(summaryDialog, [summaryDialogClose, summaryCloseBtn]);
+
+  shuffleBtn.addEventListener("click", () => {
+    hideHoverCard();
+    buildBoard();
+    statusLineEl.textContent = "Карта перемешана. Наведите на любой гекс, чтобы увидеть его описание.";
+  });
+
+  resetBtn.addEventListener("click", () => {
+    turnedOffFlaws.clear();
+    updateStates(null);
+    statusLineEl.textContent = "Все недостатки возвращены в историю — уцелело 24 из 24 явлений.";
+  });
+
+  shareBtn.addEventListener("click", async () => {
+    syncUrlFromState();
+    const urlStr = window.location.href;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(urlStr);
+        shareBtn.textContent = "Ссылка скопирована";
+        setTimeout(() => {
+          shareBtn.textContent = "Поделиться";
+        }, 1800);
+      }
+    } catch (_) {
+      statusLineEl.textContent = "Скопируйте адрес из строки браузера, чтобы поделиться раскладом.";
+    }
+  });
+
+  summaryBtn.addEventListener("click", () => openSummaryDialog(summaryBtn));
+
+  copySummaryBtn.addEventListener("click", async () => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(buildSummaryText());
+        copySummaryBtn.textContent = "Скопировано";
+        setTimeout(() => {
+          copySummaryBtn.textContent = "Скопировать итог";
+        }, 1800);
+      }
+    } catch (_) {
+      copySummaryBtn.textContent = "Не удалось скопировать";
+    }
+  });
+
+  loadStateFromUrl();
+  buildBoard();
 })();
 </script>
 </body>

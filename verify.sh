@@ -63,7 +63,51 @@ validate_html_js() {
 }
 
 validate_html_js "index.html"
-echo "[PASS] index.html inline JS syntax & data valid (6 flaws, 24 phenomena)"
+node -e '
+const fs = require("fs");
+const html = fs.readFileSync("index.html", "utf8");
+const origHtml = fs.readFileSync("original/price_of_civilization.html", "utf8");
+
+if (html.includes("cdn.tailwindcss.com")) throw new Error("Forbidden Tailwind CDN in index.html");
+if (html.includes("execCommand")) throw new Error("Forbidden execCommand in index.html");
+if (/(\.innerHTML\s*[+=]|\.outerHTML\s*=|insertAdjacentHTML\s*\()/.test(html)) {
+  throw new Error("Forbidden innerHTML/outerHTML/insertAdjacentHTML in index.html");
+}
+if (!html.includes("closedby=\"any\"")) throw new Error("Missing <dialog closedby=\"any\"> in index.html");
+if (!html.includes("prefers-reduced-motion")) throw new Error("Missing prefers-reduced-motion in index.html");
+if (!html.includes("id=\"hoverCard\"")) throw new Error("Missing top-left #hoverCard in index.html");
+if (!html.includes("[3, 4, 5, 6, 5, 4, 3]")) throw new Error("Missing 30-hex 3-4-5-6-5-4-3 layout in index.html");
+if (!html.includes("fisherYates")) throw new Error("Missing Fisher-Yates shuffle in index.html");
+
+function extract(src) {
+  const m = src.match(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/);
+  if (!m) throw new Error("Missing inline script");
+  const ex = m[1].match(/const FLAWS = (\[[\s\S]*?\n\s*\]);[\s\S]*?const PHENOMENA = (\[[\s\S]*?\n\s*\]);/);
+  if (!ex) throw new Error("Could not extract FLAWS/PHENOMENA");
+  return new Function(`const FLAWS=${ex[1]};const PHENOMENA=${ex[2]};return {FLAWS,PHENOMENA};`)();
+}
+
+const orig = extract(origHtml);
+const curr = extract(html);
+if (curr.FLAWS.length !== 6) throw new Error(`Expected 6 flaws, got ${curr.FLAWS.length}`);
+if (curr.PHENOMENA.length !== 24) throw new Error(`Expected 24 phenomena, got ${curr.PHENOMENA.length}`);
+
+const origFlaws = new Map(orig.FLAWS.map(f => [f.id, f]));
+for (const f of curr.FLAWS) {
+  const of = origFlaws.get(f.id);
+  if (!of || of.title !== f.title || of.root !== f.root) {
+    throw new Error(`Flaw ${f.id} in index.html drifted from original`);
+  }
+}
+const origPhens = new Map(orig.PHENOMENA.map(p => [p.id, p]));
+for (const p of curr.PHENOMENA) {
+  const op = origPhens.get(p.id);
+  if (!op || op.title !== p.title || op.desc !== p.desc || JSON.stringify(op.deps) !== JSON.stringify(p.deps)) {
+    throw new Error(`Phenomenon ${p.id} in index.html drifted from original`);
+  }
+}
+'
+echo "[PASS] index.html passed syntax, verbatim parity, 30-hex layout, hover-card, dialog, and invariant checks"
 
 for proto in prototypes/variant-*.html; do
   validate_html_js "$proto"
