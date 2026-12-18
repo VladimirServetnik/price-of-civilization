@@ -75,10 +75,93 @@ if (/(\.innerHTML\s*[+=]|\.outerHTML\s*=|insertAdjacentHTML\s*\()/.test(html)) {
 }
 if (!html.includes("closedby=\"any\"")) throw new Error("Missing <dialog closedby=\"any\"> in index.html");
 if (!html.includes("prefers-reduced-motion")) throw new Error("Missing prefers-reduced-motion in index.html");
-if (!html.includes("id=\"hoverCard\"")) throw new Error("Missing top-left #hoverCard in index.html");
+if (!html.includes("id=\"hoverCard\"")) throw new Error("Missing #hoverCard in index.html");
+if (!html.includes("id=\"flawDialog\"")) throw new Error("Missing #flawDialog for touch flaw.root access in index.html");
 if (!html.includes("[3, 4, 5, 6, 5, 4, 3]")) throw new Error("Missing 30-hex 3-4-5-6-5-4-3 layout in index.html");
 if (!html.includes("fisherYates")) throw new Error("Missing Fisher-Yates shuffle in index.html");
+if (!html.includes("mulberry32")) throw new Error("Missing seeded mulberry32 PRNG in index.html");
+if (!html.includes("PHEN_HUE_BY_ID")) throw new Error("Missing manual PHEN_HUE_BY_ID mapping in index.html");
 if (!html.includes("assets/tiles/")) throw new Error("Missing assets/tiles/ integration in index.html");
+
+// 1. Verify .hex-tile has hexagonal clip-path (prevents hitbox overlap regression)
+const hexTileRule = html.match(/\.hex-tile\s*\{[\s\S]*?\}/);
+if (!hexTileRule || !/clip-path\s*:\s*polygon\(/.test(hexTileRule[0])) {
+  throw new Error("Missing clip-path: polygon(...) directly on .hex-tile in index.html");
+}
+
+// 2. Verify DESIGN.md status is synced with Stage 4C (no stale Stage 4B-1 / STOP-GATE)
+const designMd = fs.readFileSync("DESIGN.md", "utf8");
+if (!designMd.includes("Stage 4C") || designMd.includes("STOP-GATE")) {
+  throw new Error("DESIGN.md is out of sync with Stage 4C architecture");
+}
+
+// 3. Verify WCAG AA (>= 4.5:1) contrast for key CSS token pairs in index.html
+function getCssVar(name) {
+  const m = html.match(new RegExp(`--${name}\\s*:\\s*(#[0-9a-fA-F]{6})`));
+  if (!m) throw new Error(`Missing CSS variable --${name} in index.html`);
+  return m[1];
+}
+function hexToRgb(h) {
+  const n = parseInt(h.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function relLum([r, g, b]) {
+  const ch = [r, g, b].map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+}
+function contrastRatio(h1, h2) {
+  const l1 = relLum(hexToRgb(h1));
+  const l2 = relLum(hexToRgb(h2));
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+const wcagPairs = [
+  ["flaw-top / flaw-text", getCssVar("flaw-top"), getCssVar("flaw-text"), 4.5],
+  ["flaw-bot / flaw-text", getCssVar("flaw-bot"), getCssVar("flaw-text"), 4.5],
+  ["flaw-off-top / flaw-off-text", getCssVar("flaw-off-top"), getCssVar("flaw-off-text"), 4.5],
+  ["hue-blue-top / white", getCssVar("hue-blue-top"), "#F9FBFE", 4.5],
+  ["hue-green-top / white", getCssVar("hue-green-top"), "#F7FBF9", 4.5],
+  ["hue-yellow-top / yellow-ink", getCssVar("hue-yellow-top"), getCssVar("hue-yellow-ink"), 4.5],
+  ["hue-yellow-bot / yellow-ink", getCssVar("hue-yellow-bot"), getCssVar("hue-yellow-ink"), 4.5],
+  ["hue-purple-top / white", getCssVar("hue-purple-top"), "#FAF8FC", 4.5],
+  ["hue-brown-top / white", getCssVar("hue-brown-top"), "#FDF9F5", 4.5],
+  ["hue-cyan-top / white", getCssVar("hue-cyan-top"), "#F8FCFE", 4.5],
+  ["lost-fill / lost-ink", getCssVar("lost-fill"), getCssVar("lost-ink"), 4.5],
+  ["focus-ring / bg-canvas", getCssVar("focus-ring"), getCssVar("bg-canvas"), 3.0]
+];
+for (const [label, c1, c2, minCr] of wcagPairs) {
+  const ratio = contrastRatio(c1, c2);
+  if (ratio < minCr) {
+    throw new Error(`WCAG contrast FAIL for ${label} (${c1} vs ${c2}): ${ratio.toFixed(2)}:1 < ${minCr}:1`);
+  }
+}
+
+// 4. Verify all 30 WebP assets exist, have valid RIFF....WEBP header, and exact 256x256 dimensions
+function readWebpSize(buf, tilePath) {
+  if (buf.length < 30 || buf.toString("ascii", 0, 4) !== "RIFF" || buf.toString("ascii", 8, 12) !== "WEBP") {
+    throw new Error(`Invalid RIFF....WEBP signature: ${tilePath}`);
+  }
+  const chunk = buf.toString("ascii", 12, 16);
+  if (chunk === "VP8X") {
+    const w = 1 + (buf[24] | (buf[25] << 8) | (buf[26] << 16));
+    const h = 1 + (buf[27] | (buf[28] << 8) | (buf[29] << 16));
+    return [w, h];
+  }
+  if (chunk === "VP8L") {
+    const bits = buf.readUInt32LE(21);
+    const w = (bits & 0x3FFF) + 1;
+    const h = ((bits >> 14) & 0x3FFF) + 1;
+    return [w, h];
+  }
+  if (chunk === "VP8 ") {
+    const w = buf.readUInt16LE(26) & 0x3FFF;
+    const h = buf.readUInt16LE(28) & 0x3FFF;
+    return [w, h];
+  }
+  throw new Error(`Unsupported WebP chunk ${chunk} in ${tilePath}`);
+}
 
 const requiredTiles = [
   "flaw-caries", "flaw-fomo", "flaw-slavery", "flaw-zoonosis", "flaw-work", "flaw-monoculture",
@@ -92,6 +175,11 @@ for (const tileId of requiredTiles) {
   const st = fs.statSync(tilePath);
   if (st.size < 1024) {
     throw new Error(`Tile illustration too small/corrupt (${st.size}B): ${tilePath}`);
+  }
+  const buf = fs.readFileSync(tilePath);
+  const [w, h] = readWebpSize(buf, tilePath);
+  if (w !== 256 || h !== 256) {
+    throw new Error(`Expected 256x256 WebP for ${tilePath}, got ${w}x${h}`);
   }
 }
 
